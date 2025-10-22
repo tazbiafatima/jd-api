@@ -114,7 +114,7 @@ def get_items():
         cur.execute("SELECT count(distinct cnr_number) FROM age_by_cnr")
         items = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return items
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -139,7 +139,7 @@ def get_all_districts():
         )
         districts = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return districts
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -156,7 +156,7 @@ def get_item(cnr_number: str):
         )
         item = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if item is None:
             raise HTTPException(status_code=404, detail="Item not found")
@@ -176,7 +176,7 @@ def get_item(state_code: str):
         )
         item = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if item is None:
             raise HTTPException(status_code=404, detail="Item not found")
@@ -203,7 +203,7 @@ def get_item(state_code: str, district_code: str):
         )
         item = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if item is None:
             raise HTTPException(status_code=404, detail="Item not found")
@@ -319,7 +319,7 @@ def get_district_stats_sa(state_code: str, district_code: str):
             has_age_data = False
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_code": state_code,
@@ -409,7 +409,7 @@ def get_district_stats_am(state_code: str, district_code: str):
         )
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_code": state_code,
@@ -521,7 +521,7 @@ def get_district_stats(state_code: str, district_code: str):
         summary = cur.fetchone()
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if not case_data:
             raise HTTPException(
@@ -577,7 +577,7 @@ def get_courts_by_district(state_code: str, district_code: str):
         )
         courts = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return courts
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -695,7 +695,7 @@ def get_court_stats(state_code: str, district_code: str, court_code: str):
         summary = cur.fetchone()
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if not case_data:
             raise HTTPException(status_code=404, detail="No data found for this court")
@@ -740,7 +740,7 @@ def get_all_states():
         )
         states = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return states
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -777,7 +777,7 @@ def get_all_states_sa():
         )
         states = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return states
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -823,7 +823,7 @@ def get_all_states_am():
         )
         states = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return states
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -852,7 +852,7 @@ def get_districts_by_state_sa(state_code: str):
         state_result = cur.fetchone()
         if not state_result:
             cur.close()
-            conn.close()
+            return_connection(conn)
             raise HTTPException(status_code=404, detail="State not found")
 
         # Get districts with case counts (excluding CNRs also in murder table)
@@ -889,7 +889,7 @@ def get_districts_by_state_sa(state_code: str):
 
         districts = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_name": state_result["state_name"] if state_result else state_code,
@@ -922,7 +922,7 @@ def get_districts_by_state_am(state_code: str):
         state_result = cur.fetchone()
         if not state_result:
             cur.close()
-            conn.close()
+            return_connection(conn)
             raise HTTPException(status_code=404, detail="State not found")
 
         # Get districts with case counts (excluding cases also in murder or sexual assault)
@@ -968,7 +968,7 @@ def get_districts_by_state_am(state_code: str):
 
         districts = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_name": state_result["state_name"] if state_result else state_code,
@@ -1008,7 +1008,7 @@ def get_districts_by_state(state_code: str, state_name: str | None = None):
         state_result = cur.fetchone()
         if not state_result:
             cur.close()
-            conn.close()
+            return_connection(conn)
             raise HTTPException(status_code=404, detail="State not found")
 
         # Get districts with names, case counts, and net change from pending table
@@ -1097,7 +1097,7 @@ def get_districts_by_state(state_code: str, state_name: str | None = None):
 
         districts = cur.fetchall()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_name": state_result["state_name"] if state_result else state_code,
@@ -1201,7 +1201,7 @@ def get_district_case_flow(state_code: str, district_code: str):
         hanging_rate = (hanging / total_2024_raw * 100) if total_2024_raw > 0 else 0
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         return {
             "state_code": state_code,
@@ -1324,7 +1324,7 @@ def get_state_judge_ratio_sa(state_code: str):
         )
         result = cur.fetchone()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         pending_cases = result["case_count"] if result else 0
         working_judges = state_data["working_judges"]
@@ -1420,7 +1420,7 @@ def get_state_judge_ratio_am(state_code: str):
         )
         result = cur.fetchone()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         pending_cases = result["case_count"] if result else 0
         working_judges = state_data["working_judges"]
@@ -1720,7 +1720,7 @@ def get_national_insights():
         bottom_performers = cur.fetchall()
 
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         # Calculate national metrics
         total_2024 = national["total_2024"] or 0
@@ -1775,7 +1775,7 @@ def create_item(name: str, description: str):
         new_item = cur.fetchone()
         conn.commit()
         cur.close()
-        conn.close()
+        return_connection(conn)
         return new_item
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Database error: {str(e)}")
@@ -1794,7 +1794,7 @@ def update_item(item_id: int, name: str, description: str):
         updated_item = cur.fetchone()
         conn.commit()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if updated_item is None:
             raise HTTPException(status_code=404, detail="Item not found")
@@ -1813,7 +1813,7 @@ def delete_item(item_id: int):
         deleted_item = cur.fetchone()
         conn.commit()
         cur.close()
-        conn.close()
+        return_connection(conn)
 
         if deleted_item is None:
             raise HTTPException(status_code=404, detail="Item not found")
